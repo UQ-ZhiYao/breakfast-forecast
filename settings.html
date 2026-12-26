@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com https://*.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>设置｜没烦恼</title>
+<meta name="description" content="早餐吃什么，没烦恼。预测下一顿早餐，记录你吃了什么，越用越准。">
+<meta name="theme-color" content="#17614f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/sansita-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/zh.css">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="settings.js"></script>
+</head>
+<body>
+<header class="wall short">
+  <nav>
+    <strong>没烦恼</strong>
+    <div class="tabs">
+      <a href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>早餐</a>
+      <a href="database.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>数据库</a>
+      <a href="settings.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg>设置</a>
+    </div>
+    <span class="nav-actions">
+      <span id="sync" role="status"></span>
+      <button id="install" class="quiet" hidden>安装到桌面</button>
+    </span>
+  </nav>
+  <div class="call">
+    <h1>设置</h1>
+    <p id="preview"></p>
+  </div>
+</header>
+
+<main class="flat narrow">
+  <fieldset class="choice" id="mode">
+    <legend>调整方式</legend>
+    <label><input type="radio" name="mode" value="auto">自动优化</label>
+    <label><input type="radio" name="mode" value="manual">手动调整</label>
+  </fieldset>
+  <p class="note" id="mode-note"></p>
+
+  <fieldset class="choice" id="window">
+    <legend>使用哪段时间的记录</legend>
+    <label><input type="radio" name="window" value="30">30 天</label>
+    <label><input type="radio" name="window" value="90">90 天</label>
+    <label><input type="radio" name="window" value="180">半年</label>
+    <label><input type="radio" name="window" value="365">一年</label>
+    <label><input type="radio" name="window" value="">全部</label>
+  </fieldset>
+  <p class="note" id="window-note"></p>
+
+  <div class="slider">
+    <label for="smooth">习惯与平滑</label><output id="smooth-out" for="smooth"></output>
+    <input id="smooth" type="range" min="0" max="100" step="5">
+    <span>只看习惯</span><span>机会均等</span>
+    <p class="note">靠左，常吃的更容易出现；靠右，少吃的也有机会。</p>
+  </div>
+
+  <div class="slider">
+    <label for="eta">重复惩罚率</label><output id="eta-out" for="eta"></output>
+    <input id="eta" type="range" min="-100" max="95" step="5">
+    <span>喜欢连着吃</span><span>不想重复</span>
+  </div>
+
+  <div class="slider">
+    <label for="gamma">惩罚持续多久</label><output id="gamma-out" for="gamma"></output>
+    <input id="gamma" type="range" min="10" max="95" step="5">
+    <span>很快忘记</span><span>记得很久</span>
+    <p class="note" id="penalty-note"></p>
+  </div>
+
+  <div class="slider">
+    <label for="weekday">星期几的影响</label><output id="weekday-out" for="weekday"></output>
+    <input id="weekday" type="range" min="0" max="5" step="1">
+    <span>不考虑</span><span>影响很大</span>
+  </div>
+
+  <section class="result" aria-labelledby="result-title">
+    <h2 id="result-title">这组设置准不准</h2>
+    <p id="result"></p>
+    <table id="scores" hidden>
+      <thead><tr><th scope="col">设置</th><th scope="col">第一个猜中</th><th scope="col">前两个猜中</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+
+<dialog id="github-dialog" aria-labelledby="github-title">
+  <h2 id="github-title">管理员设置</h2>
+  <p id="github-status"></p>
+  <form id="connect">
+    <label for="repo">仓库</label>
+    <input id="repo" required pattern="[\w.\-]+/[\w.\-]+" placeholder="owner/name" autocapitalize="off" autocomplete="off" spellcheck="false">
+    <label for="token">访问令牌</label>
+    <input id="token" type="password" required autocomplete="off">
+    <p class="note">请创建一个<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">细粒度令牌</a>，只授权这个仓库，并把 Contents 设为 Read and write。令牌只保存在这个浏览器，只会发送给 GitHub。</p>
+    <div class="actions"><button class="primary">连接</button><button type="button" data-close>取消</button></div>
+  </form>
+  <div id="connected" class="actions" hidden><button id="sync-now" class="primary">立即同步</button><button id="disconnect">断开连接</button><button data-close>完成</button></div>
+</dialog>
+
+<div id="toast" role="status" hidden><span></span><button hidden>撤销</button></div>
+<noscript>请启用 JavaScript 后使用。</noscript>
+</body>
+</html>

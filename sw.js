@@ -1,6 +1,6 @@
 // Network first, so updates show at once; the saved copy is used when offline.
-const CACHE = 'breakfast-v2';
-const SHELL = ['./', 'app.css', 'app.js', 'model.js', 'dishes.js', 'config.js', 'fonts/zh.css', 'manifest.webmanifest', 'data/breakfast.json', 'data/model.json',
+const CACHE = 'breakfast-v3';
+const SHELL = ['./', 'database.html', 'settings.html', 'app.css', 'core.js', 'main.js', 'database.js', 'settings.js', 'model.js', 'names.js', 'dishes.js', 'config.js', 'fonts/zh.css', 'manifest.webmanifest', 'data/breakfast.json', 'data/model.json',
   'icons/icon.svg', 'icons/icon-192.png', 'fonts/sansita-latin-800-normal.woff2', 'fonts/asap-latin-400-normal.woff2', 'fonts/asap-latin-600-normal.woff2'];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then(async (c) => {
@@ -16,9 +16,9 @@ self.addEventListener('fetch', (e) => {
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return; // never touch GitHub calls
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const cached = () => cache.match(request.mode === 'navigate' ? './' : request, { ignoreSearch: true });
+    const cached = async () => (await cache.match(request, { ignoreSearch: true })) ?? (request.mode === 'navigate' ? cache.match('./') : undefined);
     const live = fetch(request).then((res) => {
-      if (res.ok) e.waitUntil(cache.put(request.mode === 'navigate' ? './' : request, res.clone()));
+      if (res.ok) e.waitUntil(cache.put(request, res.clone()));
       return res;
     });
     live.catch(() => {});

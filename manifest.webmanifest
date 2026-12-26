@@ -1,8 +1,8 @@
 {
   "lang": "zh-CN",
-  "name": "早餐预测",
-  "short_name": "早餐预测",
-  "description": "预测下一顿早餐，记录你吃了什么，并越用越准。",
+  "name": "没烦恼",
+  "short_name": "没烦恼",
+  "description": "早餐吃什么，没烦恼。预测下一顿早餐，记录你吃了什么，越用越准。",
   "id": "./",
   "start_url": "./",
   "scope": "./",

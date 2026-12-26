@@ -1,14 +1,18 @@
-"""Breakfast model: the original MDS formula plus two optional terms.
+"""Breakfast model.
 
-score(dish) = (count + weekday * same_weekday_count + eps) * (1 - eta * gamma ** gap)
+    habit   = share of recent breakfasts that were this dish
+    base    = (1 - smooth) * habit + smooth / number_of_dishes
+    score   = base * (1 - eta * gamma ** days_since_last)
 
-With half_life=None and weekday=0 this gives exactly the probabilities of
-original_mds.py. model.js is the browser copy; tests/ checks they agree.
+This is original_mds.py with the balance between habit and smoothing written as
+one number: smooth = K * eps / (N + K * eps) gives exactly the original result.
+`window` limits which days count, and `weekday` adds weight to the same weekday.
+model.js is the browser copy; tests/ checks that they agree.
 """
 import json
 from datetime import date
 
-DEFAULTS = {"eps": 0.25, "gamma": 0.65, "eta": 0.75, "half_life": None, "weekday": 0}
+DEFAULTS = {"smooth": 0.2, "eta": 0.75, "gamma": 0.65, "window": None, "weekday": 0}
 EPOCH = date(1970, 1, 1).toordinal()
 
 
@@ -16,36 +20,45 @@ def day_number(iso):
     return date.fromisoformat(iso).toordinal() - EPOCH
 
 
-def score(count, same_weekday, gap, p):
-    cooldown = 1.0 if gap is None else 1.0 - p["eta"] * p["gamma"] ** gap
-    return max(1e-12, (count + p["weekday"] * same_weekday + p["eps"]) * cooldown)
-
-
-def features(ids, meals, target, half_life):
-    """meals: [(day_number, id)]. Only meals before `target` are used."""
-    out = {i: [0.0, 0.0, None] for i in ids}
+def features(meals, target, window):
+    """{dish: [count, same_weekday_count, days_since_last]} for days before target."""
+    out = {}
     for day, meal in meals:
-        if day >= target or meal not in out:
-            continue
-        weight = 1.0 if half_life is None else 0.5 ** ((target - day) / half_life)
-        f = out[meal]
-        f[0] += weight
-        if (target - day) % 7 == 0:
-            f[1] += weight
         gap = target - day
-        f[2] = gap if f[2] is None else min(f[2], gap)
+        if gap <= 0 or (window is not None and gap > window):
+            continue
+        f = out.setdefault(meal, [0, 0, gap])
+        f[0] += 1
+        f[1] += gap % 7 == 0
+        f[2] = min(f[2], gap)
     return out
 
 
+def scores(feats, k, p):
+    """Scores for dishes in feats, and the shared score of every other dish."""
+    total = sum(c + p["weekday"] * w for c, w, _ in feats.values())
+    if not total:
+        return {}, 1 / k
+    floor = p["smooth"] / k
+    return {
+        i: max(1e-12, ((1 - p["smooth"]) * (c + p["weekday"] * w) / total + floor)
+               * (1 - p["eta"] * p["gamma"] ** gap))
+        for i, (c, w, gap) in feats.items()
+    }, max(1e-12, floor)
+
+
 def predict(ids, meals, target, params=DEFAULTS):
-    feats = features(ids, meals, target, params["half_life"])
-    scores = {i: score(*feats[i], params) for i in ids}
-    total = sum(scores.values())
-    return {i: s / total for i, s in scores.items()}
+    known = set(ids)
+    meals = [m for m in meals if m[1] in known]
+    eaten, other = scores(features(meals, target, params["window"]), len(ids), params)
+    raw = {i: eaten.get(i, other) for i in ids}
+    total = sum(raw.values())
+    return {i: s / total for i, s in raw.items()}
 
 
 def load(path):
     with open(path, encoding="utf-8") as fh:
         data = json.load(fh)
-    meals = sorted((day_number(d), i) for d, i in data["log"].items())
-    return [f["id"] for f in data["menu"]], meals
+    ids = [f["id"] for f in data["menu"]]
+    meals = sorted((day_number(d), i) for d, i in data["log"].items() if i in set(ids))
+    return ids, meals

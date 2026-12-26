@@ -40,8 +40,13 @@ function applyOp(data, op) {
   if (op?.t === 'food') {
     const name = typeof op.name === 'string' ? op.name.trim() : '';
     if (known) return true;
-    if (!Number.isSafeInteger(op.id) || op.id < 0 || !name || name.length > 40 || data.menu.length >= 60) return false;
+    if (!Number.isSafeInteger(op.id) || op.id < 0 || !name || name.length > 40 || data.menu.length >= 500) return false;
     data.menu.push({ id: op.id, name });
+    return true;
+  }
+  if (op?.t === 'remove') { // only typed-in dishes (large ids) that were never recorded
+    if (!known || op.id < 1e6 || Object.values(data.log).includes(op.id)) return false;
+    data.menu.splice(data.menu.indexOf(known), 1);
     return true;
   }
   if (op?.t === 'hide' && known) {

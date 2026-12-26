@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com https://*.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>数据库｜没烦恼</title>
+<meta name="description" content="早餐吃什么，没烦恼。预测下一顿早餐，记录你吃了什么，越用越准。">
+<meta name="theme-color" content="#17614f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/sansita-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/zh.css">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="database.js"></script>
+</head>
+<body>
+<header class="wall short">
+  <nav>
+    <strong>没烦恼</strong>
+    <div class="tabs">
+      <a href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>早餐</a>
+      <a href="database.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>数据库</a>
+      <a href="settings.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg>设置</a>
+    </div>
+    <span class="nav-actions">
+      <span id="sync" role="status"></span>
+      <button id="install" class="quiet" hidden>安装到桌面</button>
+    </span>
+  </nav>
+  <div class="call">
+    <h1>数据库</h1>
+    <p id="summary"></p>
+  </div>
+</header>
+
+<main class="flat below">
+  <section aria-labelledby="month">
+    <div class="row">
+      <h2 id="month"></h2>
+      <span>
+        <button id="prev" class="step" aria-label="上个月">‹</button>
+        <button id="next" class="step" aria-label="下个月">›</button>
+      </span>
+    </div>
+    <div id="calendar" class="calendar"></div>
+    <p class="note">点选过去任何一天，可以补记或修改。</p>
+    <div id="records" class="rows"></div>
+  </section>
+
+  <section aria-labelledby="names">
+    <h2 id="names">早餐名称</h2>
+    <label for="search">查找或新增</label>
+    <input id="search" autocomplete="off" maxlength="40" placeholder="中文、马来文或英文">
+    <p class="note" id="names-note"></p>
+    <div id="foods" class="rows"></div>
+  </section>
+</main>
+
+<dialog id="day-dialog" aria-labelledby="day-title">
+  <h2 id="day-title"></h2>
+  <label for="day-search">吃了什么？</label>
+  <input id="day-search" autocomplete="off" maxlength="40" placeholder="查找或输入新名称">
+  <div id="day-choices" class="matches scroll"></div>
+  <div class="actions"><button id="day-clear">清除这天</button><button data-close>取消</button></div>
+</dialog>
+
+<dialog id="food-dialog" aria-labelledby="food-title">
+  <div id="food-art"></div>
+  <h2 id="food-title"></h2>
+  <p id="food-local"></p>
+  <p id="food-facts"></p>
+  <p id="food-alias" class="note"></p>
+  <div class="actions"><button id="food-today" class="primary">记为今天的早餐</button><button id="food-hide"></button><button id="food-remove">删除</button><button data-close>关闭</button></div>
+</dialog>
+
+<div id="toast" role="status" hidden><span></span><button hidden>撤销</button></div>
+<noscript>请启用 JavaScript 后使用。</noscript>
+</body>
+</html>

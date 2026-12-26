@@ -1,9 +1,9 @@
 {
   "params": {
-    "eps": 0.25,
-    "gamma": 0.65,
+    "smooth": 0.2,
     "eta": 0.75,
-    "half_life": null,
+    "gamma": 0.65,
+    "window": null,
     "weekday": 0
   },
   "tuned": false,
@@ -11,14 +11,14 @@
   "scored": 0,
   "needed": 19,
   "loss": {
-    "guessing": 1.7918,
-    "original": null,
+    "guessing": 3.8286,
+    "default": null,
     "tuned": null
   },
-  "hits": {
-    "guessing": 0.1667,
-    "original": null,
+  "top2": {
+    "guessing": 0.0435,
+    "default": null,
     "tuned": null
   },
-  "updated": "2026-12-26T04:40:10+00:00"
+  "updated": "2026-12-26T04:56:44+00:00"
 }
