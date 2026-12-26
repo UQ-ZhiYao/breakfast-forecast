@@ -8,8 +8,8 @@
 <meta name="description" content="早餐吃什么，没烦恼。预测下一顿早餐，记录你吃了什么，越用越准。">
 <meta name="theme-color" content="#17614f">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/telur.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/telur-apple.png">
 <link rel="preload" href="fonts/sansita-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/zh.css">
 <link rel="stylesheet" href="app.css">
@@ -60,9 +60,10 @@
 
 <dialog id="day-dialog" aria-labelledby="day-title">
   <h2 id="day-title"></h2>
+  <div id="day-plate" class="plates"></div>
   <label for="day-search">吃了什么？</label>
-  <input id="day-search" autocomplete="off" maxlength="40" placeholder="查找或输入新名称">
-  <div id="day-choices" class="matches scroll"></div>
+  <input id="day-search" autocomplete="off" enterkeyhint="done" maxlength="40" placeholder="例如：云吞面、roti canai">
+  <div id="day-actions" class="actions" aria-live="polite"></div>
   <div class="actions"><button id="day-clear">清除这天</button><button data-close>取消</button></div>
 </dialog>
 

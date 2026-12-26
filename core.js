@@ -170,32 +170,42 @@ export function newFood(text) {
   return { id, ops: [{ t: 'food', id, name: text.normalize('NFKC').trim().replace(/\s+/g, ' ') }] };
 }
 
-// Fills `list` with dishes matching the input. onPick(id, opsNeededFirst).
-export function foodPicker(input, list, { limit = 6, showAll = false, onPick }) {
+// The one dish a typed text most likely means: closest name first, then most often eaten.
+export function bestMatch(text) {
+  const n = norm(text);
+  if (!n) return null;
+  const counts = {};
+  for (const id of Object.values(data.log)) counts[id] = (counts[id] ?? 0) + 1;
+  const byHabit = [...data.menu].sort((a, b) => (counts[b.id] ?? 0) - (counts[a.id] ?? 0));
+  const exact = findFood(data.menu, text);
+  const f = exact ?? searchFoods(byHabit, text)[0];
+  if (!f) { const { id, ops } = newFood(text); return { food: { id, name: ops[0].name }, ops, note: '新的早餐', exact: true }; }
+  const alias = norm(f.name).includes(n) ? null : namesOf(f).find((x) => norm(x) === n) ?? namesOf(f).find((x) => norm(x).includes(n));
+  return { food: f, ops: [], note: alias && alias !== f.local ? `包括 ${alias}` : f.local ?? '', exact: !!exact };
+}
+
+// Shows the best match for the input as a plate, with buttons to record it.
+// draw() returns true while something is typed. onPick(id, opsNeededFirst).
+export function matcher(input, plates, actions, { onPick, onChange }) {
+  const pick = (m) => onPick(m.food.id, m.ops);
   const draw = () => {
     const text = input.value.trim();
-    const counts = {};
-    for (const id of Object.values(data.log)) counts[id] = (counts[id] ?? 0) + 1;
-    const all = [...data.menu].sort((a, b) => (counts[b.id] ?? 0) - (counts[a.id] ?? 0));
-    const found = text || showAll ? searchFoods(all, text).slice(0, limit) : [];
-    const n = norm(text);
-    const rows = found.map((f) => {
-      const hit = n && !norm(f.name).includes(n) ? namesOf(f).find((x) => norm(x).includes(n)) : null;
-      return el('button', { type: 'button', className: 'pick', onclick: () => onPick(f.id, []) },
-        dishSvg(f), el('span', {}, el('b', { textContent: f.name }), el('small', { textContent: hit ? `包括${hit}` : f.local ?? '' })));
-    });
-    if (n && !findFood(data.menu, text)) {
-      rows.push(el('button', { type: 'button', className: 'pick add', onclick: () => { const { id, ops } = newFood(text); onPick(id, ops); } },
-        el('span', {}, el('b', { textContent: `新增“${text}”` }), el('small', { textContent: '列表里没有时才需要新增' }))));
-    }
-    list.replaceChildren(...rows);
+    const m = bestMatch(text);
+    actions.replaceChildren();
+    if (!m) return false;
+    const plate = el('button', { type: 'button', className: 'plate match', onclick: () => pick(m) }, dishSvg(m.food), el('span', { textContent: m.food.name }), el('small', { textContent: m.note }));
+    plate.setAttribute('aria-label', `记录${m.food.name}`);
+    plates.replaceChildren(plate);
+    actions.append(el('button', { type: 'button', className: 'primary', textContent: `记录${m.food.name}`, onclick: () => pick(m) }));
+    if (!m.exact) actions.append(el('button', { type: 'button', textContent: `不是，新增“${text}”`, onclick: () => { const { id, ops } = newFood(text); onPick(id, ops); } }));
+    return true;
   };
-  input.oninput = draw;
+  input.oninput = onChange;
   input.onkeydown = (e) => {
-    if (e.key !== 'Enter' || e.isComposing) return; // Enter also confirms Chinese input
+    if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return; // Enter also confirms Chinese input
     e.preventDefault();
-    const exact = findFood(data.menu, input.value);
-    if (exact) onPick(exact.id, []); else list.querySelector('button')?.focus();
+    const m = bestMatch(input.value);
+    if (m) pick(m);
   };
   return draw;
 }

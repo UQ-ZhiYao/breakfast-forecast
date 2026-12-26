@@ -1,4 +1,4 @@
-import { $, el, data, today, addDays, iso, longDate, food, change, logMeal, newFood, foodPicker, onRender, start, dishSvg, dayNumber, toast } from './core.js';
+import { $, el, data, today, addDays, iso, longDate, food, change, logMeal, newFood, matcher, onRender, start, dishSvg, dayNumber, toast } from './core.js';
 import { findFood, searchFoods, norm, namesOf } from './names.js';
 
 let shown = today().slice(0, 8) + '01'; // first day of the month on screen
@@ -70,10 +70,15 @@ function renderFoods(eaten = history()) {
 }
 
 let openedDay;
-const drawChoices = foodPicker($('day-search'), $('day-choices'), {
-  limit: 60, showAll: true,
+const drawMatch = matcher($('day-search'), $('day-plate'), $('day-actions'), {
   onPick: (id, ops) => { $('day-dialog').close(); logMeal(openedDay, id, ops); },
+  onChange: () => drawDay(),
 });
+function drawDay() {
+  if (drawMatch()) return;
+  const id = data.log[openedDay];
+  $('day-plate').replaceChildren(...(id == null ? [] : [el('div', { className: 'plate match' }, dishSvg(food(id)), el('span', { textContent: food(id).name }))]));
+}
 function openDay(day) {
   openedDay = day;
   const current = data.log[day];
@@ -81,9 +86,8 @@ function openDay(day) {
   $('day-search').value = '';
   $('day-clear').hidden = current == null;
   $('day-clear').onclick = () => { $('day-dialog').close(); logMeal(day, null); };
-  drawChoices();
+  drawDay();
   $('day-dialog').showModal();
-  $('day-choices').scrollTop = 0;
 }
 
 function openFood(id) {

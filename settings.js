@@ -22,7 +22,7 @@ function render() {
   $('window-note').textContent = `共 ${count} 天记录，现在使用其中 ${used} 天。`;
 
   $('smooth').value = p.smooth * 100;
-  $('smooth-out').textContent = `习惯 ${pct(1 - p.smooth)}，平滑 ${pct(p.smooth)}`;
+  $('smooth-out').textContent = `喜好 ${pct(1 - p.smooth)}，习惯 ${pct(p.smooth)}`;
   $('eta').value = p.eta * 100;
   $('eta-out').textContent = p.eta < 0 ? `加成 ${pct(-p.eta)}` : pct(p.eta);
   $('gamma').value = p.gamma * 100;

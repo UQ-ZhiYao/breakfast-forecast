@@ -1,4 +1,4 @@
-import { $, el, data, state, today, addDays, food, forecast, percent, logMeal, foodPicker, onRender, start, dishSvg } from './core.js';
+import { $, el, data, state, today, addDays, food, forecast, percent, logMeal, matcher, onRender, start, dishSvg } from './core.js';
 
 const goToSetup = () => { if (location.hash === '#setup') location.replace('settings.html#setup'); };
 goToSetup();
@@ -12,7 +12,7 @@ function record(id, ops = []) {
   $('food').blur();
   if (data.log[today()] === id) render(); else logMeal(today(), id, ops);
 }
-const draw = foodPicker($('food'), $('matches'), { onPick: record });
+const drawMatch = matcher($('food'), $('plates'), $('actions'), { onPick: record, onChange: () => render() });
 
 function plate(id, p, onclick) {
   const f = food(id);
@@ -35,6 +35,7 @@ function render() {
   $('manual').hidden = !asking;
   document.querySelector('.manual label').textContent = first ? '都不是？输入你吃的早餐' : '输入你吃的早餐';
 
+  if (asking && drawMatch()) return; // the typed dish takes over the plate
   if (top.length) {
     $('plates').replaceChildren(...top.map((x) => plate(x.id, x.p, asking ? () => record(x.id) : null)));
   } else {
@@ -42,7 +43,6 @@ function render() {
     blank.innerHTML = '<circle cx="50" cy="50" r="48" fill="#fff"/><circle cx="50" cy="50" r="38" fill="#e9f0ec"/><circle cx="50" cy="50" r="43.500" fill="none" stroke="#c9341f" stroke-width="1.800"/>';
     $('plates').replaceChildren(el('div', { className: 'plate empty' }, blank));
   }
-  draw();
 }
 $('change').onclick = () => { editing = true; render(); $('food').focus(); };
 
