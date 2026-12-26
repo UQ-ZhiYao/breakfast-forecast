@@ -110,7 +110,9 @@ dialog::backdrop{background:#0b2a22b0}
 .actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.25rem}
 label{display:block;font-weight:600;margin-top:1rem}
 input{width:100%;min-height:44px;padding:.4rem .7rem;border:1.5px solid var(--soft);border-radius:6px;background:#fff}
-#github-status{margin-top:.5rem}#github-status.bad{color:var(--sambal)}
+#github-status{margin-top:.5rem}#storage{margin:.5rem 0 1rem}.result+.result{margin-top:2.5rem}
+#connect ol{padding-left:1.3rem;margin:1rem 0}#connect li{margin-bottom:.4rem}
+#storage.bad,#github-status.bad{color:var(--sambal)}
 #toast{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:1rem;width:max-content;max-width:calc(100vw - 2rem);padding:.6rem 1rem;border-radius:8px;background:var(--ink);color:#fff}
 #toast button{border:0;color:var(--yolk);padding:0 .25rem}
 @media(min-width:800px){.table{padding:2.25rem}.below{grid-template-columns:1fr 1fr;gap:4rem}}

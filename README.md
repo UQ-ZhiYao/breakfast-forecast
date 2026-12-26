@@ -18,21 +18,19 @@
 
 离线时，更改先存在设备上，恢复网络后自动同步。
 
-## 开启 GitHub 记录
+## 记录到 GitHub
 
-网页是公开的，所以不能把 GitHub 令牌写在网页里。需要先创建一个[细粒度令牌](https://github.com/settings/personal-access-tokens/new)，只授权这个仓库，**Contents** 设为 **Read and write**。然后二选一：
+只用 GitHub，不需要其他服务。在每台要记录的设备上设置一次：
 
-**A. 所有用户免登录（推荐）**：用 Supabase 函数代为写入。
+1. 打开应用的 **设置** 页，在最下面点 **连接 GitHub**。
+2. 按提示创建细粒度令牌：**Repository access** 只选这个仓库，**Contents** 设为 **Read and write**。
+3. 把令牌贴进应用。之前存在这台设备上的记录会自动补传。
 
-1. 在 Supabase 新建名为 `record` 的 Edge Function，贴上 `supabase/functions/record/index.ts`，并关闭 JWT 验证。
-2. 设置 Secrets：`GITHUB_TOKEN`（令牌）、`GITHUB_REPO`（`UQ-ZhiYao/breakfast-forecast`）、`SITE_ORIGIN`（`https://uq-zhiyao.github.io`）。
-3. 把函数网址填入 `config.js` 的 `RECORDER`。
+令牌只保存在该设备的浏览器，只会发送给 `api.github.com`。请勿把令牌写进代码或提交到仓库：网页是公开的，任何人都能看到并改动仓库。设备遗失时，请在 GitHub 撤销令牌。
 
-**B. 只在自己的设备上记录**：打开网址并在末尾加上 `#setup`，填入令牌一次即可。
+没有连接的用户不用登录也能使用，看到的是仓库里的记录，自己新增的只保存在自己的设备上。
 
-两者都没设置时，记录只保存在用户自己的设备上。
-
-所有用户共用同一份早餐记录，每天一条。仓库是公开的，记录也是公开的。请勿把令牌提交到仓库。
+所有已连接的设备共用同一份记录，每天一条。仓库是公开的，记录也是公开的。
 
 ## 模型
 

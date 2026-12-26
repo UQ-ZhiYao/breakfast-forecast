@@ -38,6 +38,7 @@ function render() {
     : `${logged ? '明天' : '今天'}：${food(a.id).name} ${percent(a.p)}${b ? `，${food(b.id).name} ${percent(b.p)}` : ''}`;
 
   renderScores(p, auto);
+  renderStorage();
 }
 
 function renderScores(p, auto) {
@@ -71,20 +72,31 @@ radios('window').forEach((r) => { r.onchange = () => setManual({ window: r.value
 for (const key of ['smooth', 'eta', 'gamma']) $(key).oninput = () => setManual({ [key]: +$(key).value / 100 });
 $('weekday').oninput = () => setManual({ weekday: +$('weekday').value });
 
-// ---------- The owner's own GitHub connection, reached only with #setup ----------
-function renderSetup(problem = '') {
-  const n = state.ops.length;
-  $('github-status').className = problem ? 'bad' : '';
-  $('github-status').textContent = problem || (state.token ? `正在记录到 ${state.repo}。${n ? `${n} 项待同步。` : ''}` : '在这台设备上直接写入 GitHub。普通用户不需要这一步。');
+// ---------- Saving to GitHub (once per device, only for the owner) ----------
+const problem = () => (status && !['syncing', 'offline'].includes(status) ? status : '');
+const waiting = () => (state.ops.length ? `还有 ${state.ops.length} 项待同步。` : '');
+function renderStorage() {
+  $('storage').textContent = !state.token ? '现在只保存在这台设备。连接之后，每次记录都会自动存到 GitHub，并用来优化预测。不连接也能正常使用。'
+    : problem() || `自动存到 GitHub 仓库 ${state.repo}。${waiting()}`;
+  $('storage').className = state.token && problem() ? 'bad' : '';
+  $('open-github').textContent = state.token ? '管理连接' : '连接 GitHub';
+}
+function renderSetup(message = '') {
+  $('github-status').className = message ? 'bad' : '';
+  $('github-status').textContent = message || (state.token ? `正在记录到 ${state.repo}。${waiting()}` : '每台设备只需设置一次。');
   $('connect').hidden = !!state.token;
   $('connected').hidden = !state.token;
 }
+function openGithub() {
+  $('repo').value = state.repo;
+  renderSetup(state.token ? problem() : '');
+  $('github-dialog').showModal();
+}
+$('open-github').onclick = openGithub;
 function openSetup() {
   if (location.hash !== '#setup') return;
   history.replaceState(null, '', location.pathname);
-  $('repo').value = state.repo;
-  renderSetup();
-  $('github-dialog').showModal();
+  openGithub();
 }
 $('connect').onsubmit = async (e) => {
   e.preventDefault();
@@ -92,16 +104,18 @@ $('connect').onsubmit = async (e) => {
   state.repo = $('repo').value.trim();
   state.token = $('token').value.trim();
   await sync();
-  if (status && status !== 'offline' && status !== 'syncing') { // keep the form open so it can be corrected
+  if (status) { // keep the form open so it can be corrected
+    const message = status === 'offline' ? '连不上 GitHub，请检查网络后再试。' : status;
     state.token = '';
     persist();
-    return renderSetup(status);
+    render();
+    return renderSetup(message);
   }
   $('token').value = '';
   $('github-dialog').close();
   toast(`已连接 ${state.repo}`);
 };
-$('sync-now').onclick = async () => { await sync(); renderSetup(); };
+$('sync-now').onclick = async () => { await sync(); renderSetup(problem()); };
 $('disconnect').onclick = () => { state.token = ''; persist(); renderSetup(); render(); };
 addEventListener('hashchange', openSetup);
 

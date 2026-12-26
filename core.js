@@ -2,7 +2,6 @@
 import { predict, DEFAULTS, dayNumber } from './model.js';
 import { findFood, searchFoods, namesOf, norm } from './names.js';
 import { dishSvg } from './dishes.js';
-import { RECORDER } from './config.js';
 
 export const $ = (id) => document.getElementById(id);
 export const el = (tag, props = {}, ...kids) => {
@@ -126,16 +125,6 @@ async function doSync() {
         break;
       }
       state.model = decode((await github('/contents/data/model.json')).content);
-    } else if (RECORDER) {
-      const sending = state.ops.slice();
-      const res = await fetch(RECORDER, sending.length
-        ? { method: 'POST', body: JSON.stringify({ ops: sending }) } : { cache: 'no-store' });
-      if (!res.ok) throw new Error(`记录服务返回错误 ${res.status}。`);
-      const got = await res.json();
-      state.remote = got.data;
-      state.model = got.model;
-      state.ops = state.ops.slice(sending.length);
-      if (sending.length) setTimeout(sync, 75_000);
     } else {
       const read = async (file) => { const r = await fetch(file, { cache: 'no-cache' }); if (!r.ok) throw new Error('无法读取早餐数据。'); return r.json(); };
       [state.remote, state.model] = await Promise.all([read('data/breakfast.json'), read('data/model.json')]);
@@ -214,7 +203,7 @@ export function foodPicker(input, list, { limit = 6, showAll = false, onPick }) 
 // ---------- Shared interface ----------
 function renderSync() {
   const n = state.ops.length;
-  const connected = state.token || RECORDER;
+  const connected = !!state.token;
   const problem = status && !['syncing', 'offline'].includes(status);
   $('sync').textContent = !connected ? (n ? '已保存在本机' : '')
     : status === 'syncing' ? '同步中…' : status === 'offline' ? (n ? `离线，${n} 项待同步` : '离线')

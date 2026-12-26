@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com https://*.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>设置｜没烦恼</title>
 <meta name="description" content="早餐吃什么，没烦恼。预测下一顿早餐，记录你吃了什么，越用越准。">
 <meta name="theme-color" content="#17614f">
@@ -87,17 +87,28 @@
       <tbody></tbody>
     </table>
   </section>
+
+  <section class="result" aria-labelledby="storage-title">
+    <h2 id="storage-title">记录保存在哪里</h2>
+    <p id="storage"></p>
+    <button id="open-github"></button>
+  </section>
 </main>
 
 <dialog id="github-dialog" aria-labelledby="github-title">
-  <h2 id="github-title">管理员设置</h2>
+  <h2 id="github-title">记录到 GitHub</h2>
   <p id="github-status"></p>
   <form id="connect">
+    <ol>
+      <li><a href="https://github.com/settings/personal-access-tokens/new?name=breakfast-forecast&amp;description=%E6%B2%A1%E7%83%A6%E6%81%BC&amp;target_name=UQ-ZhiYao&amp;expires_in=365&amp;contents=write" target="_blank" rel="noopener">在 GitHub 创建令牌</a>。在 Repository access 选 Only select repositories，再选这个仓库。</li>
+      <li>确认权限里有 Contents，并设为 Read and write，然后生成并复制。</li>
+      <li>把令牌贴在下面。</li>
+    </ol>
     <label for="repo">仓库</label>
     <input id="repo" required pattern="[\w.\-]+/[\w.\-]+" placeholder="owner/name" autocapitalize="off" autocomplete="off" spellcheck="false">
-    <label for="token">访问令牌</label>
+    <label for="token">令牌</label>
     <input id="token" type="password" required autocomplete="off">
-    <p class="note">请创建一个<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">细粒度令牌</a>，只授权这个仓库，并把 Contents 设为 Read and write。令牌只保存在这个浏览器，只会发送给 GitHub。</p>
+    <p class="note">令牌只保存在这台设备，只会发送给 GitHub。请勿在别人的设备上填写。</p>
     <div class="actions"><button class="primary">连接</button><button type="button" data-close>取消</button></div>
   </form>
   <div id="connected" class="actions" hidden><button id="sync-now" class="primary">立即同步</button><button id="disconnect">断开连接</button><button data-close>完成</button></div>
