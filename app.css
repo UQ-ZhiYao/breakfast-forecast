@@ -7,10 +7,11 @@
 [hidden]{display:none!important}
 body{margin:0;font:400 1.0625rem/1.5 Asap,var(--cjk);color:var(--ink);background:var(--marble)}
 h1,h2,p{margin:0}
-h1,h2,nav strong{font-family:Sansita,var(--cjk);font-weight:800;line-height:1.1}
-h1{font-size:clamp(2.1rem,7.5vw,4rem);text-wrap:balance;overflow-wrap:anywhere}
+h1,h2,nav strong{font-family:Sansita,KuaiLe,var(--cjk);font-weight:400;line-height:1.2}
+h1{font-size:clamp(2.1rem,7.5vw,4rem);text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
 h2{font-size:1.6rem}
-nav strong{font-size:1.25rem}
+nav strong{font-size:1.5rem}
+#sync{align-self:center;font-size:.95rem}
 button,input{font:inherit;color:inherit}
 button{min-height:44px;padding:.4rem 1rem;border:1.5px solid var(--ink);border-radius:6px;background:none;cursor:pointer;font-weight:600}
 button:hover{background:#1d2b2612}
@@ -24,7 +25,7 @@ a{color:var(--jade)}
 nav{max-width:68rem;margin:auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.25rem 1rem;padding:.75rem 0}
 .quiet{border-color:#ffffff8c;background:var(--jade)}
 .quiet:hover{background:#0f4a3c}
-.nav-actions{display:flex;gap:.5rem}
+.nav-actions{display:flex;gap:.75rem}
 .call{max-width:68rem;margin:1.5rem auto 2rem;text-align:center}
 .call p{margin-top:.6rem;font-size:1.15rem}
 .call button{margin-top:1rem}

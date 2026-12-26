@@ -1,62 +1,63 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Breakfast Forecast</title>
-<meta name="description" content="Guesses your next breakfast, records what you ate, and learns from it.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com https://*.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>早餐预测</title>
+<meta name="description" content="预测下一顿早餐，记录你吃了什么，并越用越准。">
 <meta name="theme-color" content="#17614f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/sansita-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/zh.css">
 <link rel="stylesheet" href="app.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
 <header class="wall">
   <nav>
-    <strong>Breakfast Forecast</strong>
+    <strong>早餐预测</strong>
     <span class="nav-actions">
-      <button id="install" class="quiet" hidden>Install app</button>
-      <button id="sync" class="quiet"></button>
+      <button id="install" class="quiet" hidden>安装到桌面</button>
+      <span id="sync" role="status"></span>
     </span>
   </nav>
   <div class="call">
-    <h1 id="headline">Breakfast Forecast</h1>
+    <h1 id="headline">早餐预测</h1>
     <p id="subline"></p>
-    <button id="change" class="quiet" hidden>Change today's breakfast</button>
+    <button id="change" class="quiet" hidden>修改今天的早餐</button>
   </div>
 </header>
 
 <main>
-  <section id="table" class="table" aria-label="Forecast by dish"></section>
-  <p class="table-note">Bigger plates are more likely.</p>
+  <section id="table" class="table" aria-label="各款早餐的概率"></section>
+  <p class="table-note">盘子越大，可能性越高。</p>
 
   <div class="below">
     <section aria-labelledby="month">
       <div class="row">
         <h2 id="month"></h2>
         <span>
-          <button id="prev" class="step" aria-label="Previous month">‹</button>
-          <button id="next" class="step" aria-label="Next month">›</button>
+          <button id="prev" class="step" aria-label="上个月">‹</button>
+          <button id="next" class="step" aria-label="下个月">›</button>
         </span>
       </div>
       <div id="calendar" class="calendar"></div>
-      <p class="note">Choose any past day to fill it in or fix it.</p>
+      <p class="note">点选过去任何一天，可以补记或修改。</p>
     </section>
 
     <section aria-labelledby="learned">
-      <h2 id="learned">What it has learned</h2>
+      <h2 id="learned">它学到了什么</h2>
       <p id="verdict"></p>
       <table id="scores" hidden>
-        <thead><tr><th scope="col">Method</th><th scope="col">Right first time</th><th scope="col">Surprise</th></tr></thead>
+        <thead><tr><th scope="col">方法</th><th scope="col">一次猜中</th><th scope="col">意外度</th></tr></thead>
         <tbody></tbody>
       </table>
-      <p class="note" id="scores-note" hidden>Lower surprise is better. Every day is scored using earlier days only.</p>
+      <p class="note" id="scores-note" hidden>意外度越低越好。每一天的成绩都只用之前的记录来预测。</p>
       <div id="habits"></div>
-      <button id="edit-menu">Edit menu</button>
+      <button id="edit-menu">编辑菜单</button>
     </section>
   </div>
 </main>
@@ -64,34 +65,34 @@
 <dialog id="day-dialog" aria-labelledby="day-title">
   <h2 id="day-title"></h2>
   <div id="day-choices" class="choices"></div>
-  <div class="actions"><button id="day-clear">Clear this day</button><button data-close>Cancel</button></div>
+  <div class="actions"><button id="day-clear">清除这天</button><button data-close>取消</button></div>
 </dialog>
 
 <dialog id="menu-dialog" aria-labelledby="menu-title">
-  <h2 id="menu-title">Menu</h2>
+  <h2 id="menu-title">菜单</h2>
   <ul id="menu-list"></ul>
   <form id="add-food">
-    <label for="food-name">New dish</label>
-    <div class="inline"><input id="food-name" required maxlength="40" autocomplete="off"><button class="primary">Add dish</button></div>
+    <label for="food-name">新增早餐</label>
+    <div class="inline"><input id="food-name" required maxlength="40" autocomplete="off"><button class="primary">添加</button></div>
   </form>
-  <div class="actions"><button data-close>Done</button></div>
+  <div class="actions"><button data-close>完成</button></div>
 </dialog>
 
 <dialog id="github-dialog" aria-labelledby="github-title">
-  <h2 id="github-title">Record to GitHub</h2>
+  <h2 id="github-title">管理员设置</h2>
   <p id="github-status"></p>
   <form id="connect">
-    <label for="repo">Repository</label>
+    <label for="repo">仓库</label>
     <input id="repo" required pattern="[\w.\-]+/[\w.\-]+" placeholder="owner/name" autocapitalize="off" autocomplete="off" spellcheck="false">
-    <label for="token">Access token</label>
+    <label for="token">访问令牌</label>
     <input id="token" type="password" required autocomplete="off">
-    <p class="note">Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a> for this repository only, with Contents set to Read and write. It stays in this browser and is sent only to GitHub.</p>
-    <div class="actions"><button class="primary">Connect</button><button type="button" data-close>Cancel</button></div>
+    <p class="note">请创建一个<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">细粒度令牌</a>，只授权这个仓库，并把 Contents 设为 Read and write。令牌只保存在这个浏览器，只会发送给 GitHub。</p>
+    <div class="actions"><button class="primary">连接</button><button type="button" data-close>取消</button></div>
   </form>
-  <div id="connected" class="actions" hidden><button id="sync-now" class="primary">Sync now</button><button id="disconnect">Disconnect</button><button data-close>Done</button></div>
+  <div id="connected" class="actions" hidden><button id="sync-now" class="primary">立即同步</button><button id="disconnect">断开连接</button><button data-close>完成</button></div>
 </dialog>
 
-<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
-<noscript>This app needs JavaScript.</noscript>
+<div id="toast" role="status" hidden><span></span><button hidden>撤销</button></div>
+<noscript>请启用 JavaScript 后使用。</noscript>
 </body>
 </html>

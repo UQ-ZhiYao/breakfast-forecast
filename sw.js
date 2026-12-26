@@ -1,9 +1,13 @@
 // Network first, so updates show at once; the saved copy is used when offline.
-const CACHE = 'breakfast-v1';
-const SHELL = ['./', 'app.css', 'app.js', 'model.js', 'dishes.js', 'manifest.webmanifest', 'data/breakfast.json', 'data/model.json',
+const CACHE = 'breakfast-v2';
+const SHELL = ['./', 'app.css', 'app.js', 'model.js', 'dishes.js', 'config.js', 'fonts/zh.css', 'manifest.webmanifest', 'data/breakfast.json', 'data/model.json',
   'icons/icon.svg', 'icons/icon-192.png', 'fonts/sansita-latin-800-normal.woff2', 'fonts/asap-latin-400-normal.woff2', 'fonts/asap-latin-600-normal.woff2'];
 
-self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
+self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then(async (c) => {
+  await c.addAll(SHELL);
+  const css = await (await c.match('fonts/zh.css')).text(); // Chinese headline font, about 1.8 MB
+  await c.addAll([...css.matchAll(/url\((zh\/[^)]+)\)/g)].map((m) => 'fonts/' + m[1])).catch(() => {});
+}).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('breakfast-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 
