@@ -1,0 +1,24 @@
+{
+  "params": {
+    "eps": 0.25,
+    "gamma": 0.65,
+    "eta": 0.75,
+    "half_life": null,
+    "weekday": 0
+  },
+  "tuned": false,
+  "meals": 0,
+  "scored": 0,
+  "needed": 19,
+  "loss": {
+    "guessing": 1.7918,
+    "original": null,
+    "tuned": null
+  },
+  "hits": {
+    "guessing": 0.1667,
+    "original": null,
+    "tuned": null
+  },
+  "updated": "2026-12-26T04:32:45+00:00"
+}

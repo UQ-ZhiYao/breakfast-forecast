@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Breakfast Forecast</title>
+<meta name="description" content="Guesses your next breakfast, records what you ate, and learns from it.">
+<meta name="theme-color" content="#17614f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/sansita-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="wall">
+  <nav>
+    <strong>Breakfast Forecast</strong>
+    <span class="nav-actions">
+      <button id="install" class="quiet" hidden>Install app</button>
+      <button id="sync" class="quiet"></button>
+    </span>
+  </nav>
+  <div class="call">
+    <h1 id="headline">Breakfast Forecast</h1>
+    <p id="subline"></p>
+    <button id="change" class="quiet" hidden>Change today's breakfast</button>
+  </div>
+</header>
+
+<main>
+  <section id="table" class="table" aria-label="Forecast by dish"></section>
+  <p class="table-note">Bigger plates are more likely.</p>
+
+  <div class="below">
+    <section aria-labelledby="month">
+      <div class="row">
+        <h2 id="month"></h2>
+        <span>
+          <button id="prev" class="step" aria-label="Previous month">‹</button>
+          <button id="next" class="step" aria-label="Next month">›</button>
+        </span>
+      </div>
+      <div id="calendar" class="calendar"></div>
+      <p class="note">Choose any past day to fill it in or fix it.</p>
+    </section>
+
+    <section aria-labelledby="learned">
+      <h2 id="learned">What it has learned</h2>
+      <p id="verdict"></p>
+      <table id="scores" hidden>
+        <thead><tr><th scope="col">Method</th><th scope="col">Right first time</th><th scope="col">Surprise</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="note" id="scores-note" hidden>Lower surprise is better. Every day is scored using earlier days only.</p>
+      <div id="habits"></div>
+      <button id="edit-menu">Edit menu</button>
+    </section>
+  </div>
+</main>
+
+<dialog id="day-dialog" aria-labelledby="day-title">
+  <h2 id="day-title"></h2>
+  <div id="day-choices" class="choices"></div>
+  <div class="actions"><button id="day-clear">Clear this day</button><button data-close>Cancel</button></div>
+</dialog>
+
+<dialog id="menu-dialog" aria-labelledby="menu-title">
+  <h2 id="menu-title">Menu</h2>
+  <ul id="menu-list"></ul>
+  <form id="add-food">
+    <label for="food-name">New dish</label>
+    <div class="inline"><input id="food-name" required maxlength="40" autocomplete="off"><button class="primary">Add dish</button></div>
+  </form>
+  <div class="actions"><button data-close>Done</button></div>
+</dialog>
+
+<dialog id="github-dialog" aria-labelledby="github-title">
+  <h2 id="github-title">Record to GitHub</h2>
+  <p id="github-status"></p>
+  <form id="connect">
+    <label for="repo">Repository</label>
+    <input id="repo" required pattern="[\w.\-]+/[\w.\-]+" placeholder="owner/name" autocapitalize="off" autocomplete="off" spellcheck="false">
+    <label for="token">Access token</label>
+    <input id="token" type="password" required autocomplete="off">
+    <p class="note">Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a> for this repository only, with Contents set to Read and write. It stays in this browser and is sent only to GitHub.</p>
+    <div class="actions"><button class="primary">Connect</button><button type="button" data-close>Cancel</button></div>
+  </form>
+  <div id="connected" class="actions" hidden><button id="sync-now" class="primary">Sync now</button><button id="disconnect">Disconnect</button><button data-close>Done</button></div>
+</dialog>
+
+<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+<noscript>This app needs JavaScript.</noscript>
+</body>
+</html>

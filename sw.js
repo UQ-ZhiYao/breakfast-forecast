@@ -1,0 +1,28 @@
+// Network first, so updates show at once; the saved copy is used when offline.
+const CACHE = 'breakfast-v1';
+const SHELL = ['./', 'app.css', 'app.js', 'model.js', 'dishes.js', 'manifest.webmanifest', 'data/breakfast.json', 'data/model.json',
+  'icons/icon.svg', 'icons/icon-192.png', 'fonts/sansita-latin-800-normal.woff2', 'fonts/asap-latin-400-normal.woff2', 'fonts/asap-latin-600-normal.woff2'];
+
+self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
+self.addEventListener('activate', (e) => e.waitUntil(
+  caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('breakfast-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+
+self.addEventListener('fetch', (e) => {
+  const { request } = e;
+  if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return; // never touch GitHub calls
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const cached = () => cache.match(request.mode === 'navigate' ? './' : request, { ignoreSearch: true });
+    const live = fetch(request).then((res) => {
+      if (res.ok) e.waitUntil(cache.put(request.mode === 'navigate' ? './' : request, res.clone()));
+      return res;
+    });
+    live.catch(() => {});
+    const slow = new Promise((resolve) => setTimeout(resolve, 3000));
+    try {
+      return (await Promise.race([live, slow])) ?? (await cached()) ?? (await live);
+    } catch {
+      return (await cached()) ?? Response.error();
+    }
+  })());
+});

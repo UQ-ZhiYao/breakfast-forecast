@@ -1,0 +1,11 @@
+{
+  "menu": [
+    { "id": 0, "name": "半生熟蛋&烤土司" },
+    { "id": 1, "name": "印度煎饼 （Roti Canai）" },
+    { "id": 2, "name": "点心 - 包子" },
+    { "id": 3, "name": "NASI LEMAK" },
+    { "id": 4, "name": "MEE GORENG" },
+    { "id": 5, "name": "面汤" }
+  ],
+  "log": {}
+}
