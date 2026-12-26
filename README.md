@@ -5,7 +5,7 @@
 ## 运作方式
 
 1. 用户点选吃了什么，记录写入 `data/breakfast.json`。
-2. 这次提交会触发 **Tune breakfast model** 工作流，运行 `model/tune.py`。
+2. 这次提交会触发 **自动优化模型** 工作流，运行 `model/tune.py`。
 3. 最佳参数和成绩写入 `data/model.json`，应用下次预测时使用。
 
 离线时，更改先存在设备上，恢复网络后自动同步。
