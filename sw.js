@@ -1,10 +1,10 @@
 // Network first, so updates show at once; the saved copy is used when offline.
-const CACHE = 'breakfast-v4';
+const CACHE = 'breakfast-v5';
 const SHELL = ['./', 'database.html', 'settings.html', 'app.css', 'core.js', 'main.js', 'database.js', 'settings.js', 'model.js', 'names.js', 'dishes.js', 'fonts/zh.css', 'manifest.webmanifest', 'data/breakfast.json', 'data/model.json',
   'icons/icon.svg', 'icons/icon-192.png', 'fonts/sansita-latin-800-normal.woff2', 'fonts/asap-latin-400-normal.woff2', 'fonts/asap-latin-600-normal.woff2'];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then(async (c) => {
-  await c.addAll(SHELL);
+  await c.addAll(SHELL.map((url) => new Request(url, { cache: 'reload' })));
   const css = await (await c.match('fonts/zh.css')).text(); // Chinese headline font, about 1.8 MB
   await c.addAll([...css.matchAll(/url\((zh\/[^)]+)\)/g)].map((m) => 'fonts/' + m[1])).catch(() => {});
 }).then(() => self.skipWaiting())));
@@ -17,7 +17,8 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const cached = async () => (await cache.match(request, { ignoreSearch: true })) ?? (request.mode === 'navigate' ? cache.match('./') : undefined);
-    const live = fetch(request).then((res) => {
+    const live = fetch(request, { cache: 'no-cache' }) // ask the server each time, so pages and scripts always match
+    .then((res) => {
       if (res.ok) e.waitUntil(cache.put(request, res.clone()));
       return res;
     });
